@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>હૃદયનો AR/VR અનુભવ</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <style>
+    body { margin: 0; overflow: hidden; font-family: sans-serif; }
+    #overlay {
+      position: fixed;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.8);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 25px;
+      z-index: 999;
+      text-align: center;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    #testBtn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 10px 16px;
+      background: #1d3557;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      z-index: 999;
+    }
+    #videoContainer {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 92%;
+      max-width: 560px;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border: 3px solid #e63946;
+      border-radius: 12px;
+      overflow: hidden;
+      z-index: 1000;
+      display: none;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+    }
+    #videoContainer iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    #closeBtn {
+      position: fixed;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 24px;
+      background: #e63946;
+      color: white;
+      border: none;
+      border-radius: 30px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      z-index: 1001;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="overlay">હૃદયના ફોટા સામે કેમેરો રાખો</div>
+  
+  <!-- ટેસ્ટ કરવા માટેનું બટન -->
+  <button id="testBtn">વિડીયો ટેસ્ટ કરો</button>
+
+  <div id="videoContainer">
+    <iframe 
+      id="ytPlayer" 
+      src="" 
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+      allowfullscreen>
+    </iframe>
+  </div>
+
+  <button id="closeBtn">✖ વિડીયો બંધ કરો</button>
+
+  <a-scene
+    mindar-image="imageTargetSrc: ./targets.mind; autoStart: true;"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
+
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+    <a-entity id="heart-target" mindar-image-target="targetIndex: 0">
+      <a-text value="Human Heart AR" position="0 0.45 0.05" align="center" color="#e63946" scale="0.7 0.7 0.7"></a-text>
+    </a-entity>
+  </a-scene>
+
+  <script>
+    const target = document.querySelector('#heart-target');
+    const overlay = document.querySelector('#overlay');
+    const videoContainer = document.querySelector('#videoContainer');
+    const ytPlayer = document.querySelector('#ytPlayer');
+    const closeBtn = document.querySelector('#closeBtn');
+    const testBtn = document.querySelector('#testBtn');
+
+    const videoUrl = "https://www.youtube.com/embed/ebzbKa32kuk?rel=0&playsinline=1";
+    let isVideoOpen = false;
+
+    function openVideo() {
+      if (!isVideoOpen) {
+        ytPlayer.src = videoUrl;
+        videoContainer.style.display = "block";
+        closeBtn.style.display = "block";
+        testBtn.style.display = "none";
+        isVideoOpen = true;
+      }
+    }
+
+    target.addEventListener("targetFound", () => {
+      overlay.innerText = "હૃદયનો ફોટો સ્કેન થઈ ગયો!";
+      openVideo();
+    });
+
+    target.addEventListener("targetLost", () => {
+      if (!isVideoOpen) {
+        overlay.innerText = "હૃદયના ફોટા સામે કેમેરો રાખો";
+      }
+    });
+
+    // મેન્યુઅલ ટેસ્ટ બટન
+    testBtn.addEventListener("click", () => {
+      overlay.innerText = "ટેસ્ટ મોડ: વિડીયો ખુલ્યો";
+      openVideo();
+    });
+
+    closeBtn.addEventListener("click", () => {
+      ytPlayer.src = "";
+      videoContainer.style.display = "none";
+      closeBtn.style.display = "none";
+      testBtn.style.display = "block";
+      isVideoOpen = false;
+      overlay.innerText = "હૃદયના ફોટા સામે કેમેરો રાખો";
+    });
+  </script>
+
+</body>
+</html>
